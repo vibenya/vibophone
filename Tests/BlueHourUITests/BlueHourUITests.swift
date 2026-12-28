@@ -662,6 +662,11 @@ extension BlueHourUITests {
         if !share.isHittable { app.swipeUp() }
         ready(share)
         share.tap()
+        // Video encoding on a loaded simulator may outlast sheet presentation.
+        let cancelExport = app.buttons["take-export-cancel"]
+        if cancelExport.waitForExistence(timeout: 3) {
+            XCTAssertTrue(cancelExport.waitForNonExistence(timeout: 120), "Video export stalled")
+        }
         let shareSheet = app.descendants(matching: .any).matching(identifier: "take-share-sheet").firstMatch
         let shareAction = app.buttons.matching(NSPredicate(format: "label == %@ OR label == %@", "Copy", "AirDrop")).firstMatch
         let shareShown = shareSheet.waitForExistence(timeout: 7) || shareAction.waitForExistence(timeout: 10)
