@@ -12,6 +12,7 @@ struct InstrumentScreen: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var settings = false
     @State private var synth = false
+    @State private var soundHint: String?
     @State private var library = false
     @State private var libraryRequested = false
     @State private var playingFrame = CGRect.zero
@@ -36,7 +37,18 @@ struct InstrumentScreen: View {
                 VStack(spacing:0) {
                     // Reserved strip: the recording indicator never moves a control.
                     ZStack { if model.recording >= 0 || model.harmonyRecording { recordingDot } }.frame(height:14)
-                    top
+                    top.overlay(alignment: .bottom) {
+                        if let hint = soundHint {
+                            Text(hint).font(.subheadline.weight(.medium))
+                                .padding(.horizontal, 12).padding(.vertical, 6)
+                                .background(ink.opacity(0.82), in: Capsule())
+                                .offset(y: 32).allowsHitTesting(false)
+                                .task(id: hint) {
+                                    try? await Task.sleep(for: .milliseconds(1200))
+                                    if !Task.isCancelled { soundHint = nil }
+                                }
+                        }
+                    }
                     Spacer(minLength:0)
                     if model.phase == .play {
                         loopControls.onGeometryChange(for:CGRect.self) { $0.frame(in:.named("instrument")) } action: {
@@ -145,11 +157,12 @@ struct InstrumentScreen: View {
             let d = drag.translation
             guard abs(d.width) > abs(d.height) else { return }
             model.stepPreset(forward: d.width > 0)
+            soundHint = model.factorySound?.name ?? model.currentPreset.map { "Preset \($0)" }
         })
         .accessibilityIdentifier("synth.open")
         .accessibilityLabel(model.harmonyInstrument ? "Harmony sound" : "Instrument sound")
-        .accessibilityValue(current.map { "Preset \($0)" } ?? "Custom")
-        .accessibilityHint("Swipe left or right to switch saved sounds")
+        .accessibilityValue(current.map { "Preset \($0)" } ?? model.factorySound?.name ?? "Custom")
+        .accessibilityHint("Swipe to switch sounds. Saved slots take priority.")
         .accessibilityAction(named: "Next preset") { model.stepPreset(forward: true) }
         .accessibilityAction(named: "Previous preset") { model.stepPreset(forward: false) }
     }

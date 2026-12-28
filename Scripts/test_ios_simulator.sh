@@ -13,6 +13,7 @@ exec xcodebuild -project BlueHour.xcodeproj -scheme BlueHour -configuration Debu
   -only-testing:BlueHourUITests/BlueHourUITests/testSystemSettingsChangeNoteMemoryCapacity \
   -only-testing:BlueHourUITests/BlueHourUITests/testSynthCutoffSurvivesBackgroundAndRelaunch \
   -only-testing:BlueHourUITests/BlueHourUITests/testPresetRecallWhileRecordingAndAfterRelaunch \
+  -only-testing:BlueHourUITests/BlueHourUITests/testFactorySoundsFollowInstrumentAndPersist \
   -only-testing:BlueHourUITests/BlueHourUITests/testLoopSafeZonePlaysWithoutRemembering \
   -only-testing:BlueHourUITests/BlueHourUITests/testFiveDemonstrationsCanBeTriedAndClosedWithoutAnswers \
   -only-testing:BlueHourUITests/BlueHourUITests/testHarmonyLoopRecordsChangesAndRestoresPaused \

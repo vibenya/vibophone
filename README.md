@@ -15,11 +15,23 @@ Requires iOS 18 or later. No account, ads, purchases or subscription. The source
 
 Open the chord tab to play harmony. Its own ring records chord changes. Enable the chain in settings to transpose new melody notes with the chords while preserving the intervals.
 
-## Keep a sound you like
+## Find a sound
 
-Open the sound button at the top left. Adjust the synth, tap the save arrow and pick one of four numbered slots. Tap a filled slot to recall it. Melody and harmony have separate banks.
+Pick a register, then tap the sound button at the top left. Tap **Choose sound** to browse the current voice by feel, or use the arrows to try one at a time. Tap a name to hear it. **Done** keeps the choice and **Cancel** restores the sound you came in with.
 
-While playing, **swipe the sound button left or right** to cycle through saved sounds without opening the panel. Tap the sliders in the sound panel for more controls. Long-press a saved slot to clear it. Additional preferences live in Settings → Apps → Vibophone on your iPhone.
+| Voice | Sounds | Try |
+|---|---:|---|
+| Bass | 14 | Trip Hop Bass, Hard Bass, Rubber Ladder |
+| Tenor | 10 | Square Reed, Shadow Pulse, Felt Vibes |
+| Alto | 9 | Sprout Whistle, Glass Vibes, Solo Viola |
+| Harmony · Pad | 9 | Slow Aurora, Glacial Choir, Smoked Chords |
+| Harmony · Arpeggio | 8 | Star Drops, Tape Marimba, Harp Thread |
+
+These are original synth settings. The mallet control blends in a struck bar with a short metallic attack. Try a short tap and a held note to hear the difference.
+
+**Swipe the sound button left or right while playing** to cycle through sounds. Saving a sound to a numbered slot makes swipes cycle through your saved slots instead. The full collection stays available inside the panel.
+
+Tap the save arrow and pick one of four slots. Long-press a saved slot to clear it. Bass, tenor and alto each remember their last sound and four slots. On upgrade, each starts with a copy of the previous melody bank. The four harmony slots each store both voices, their motion and the selected mode. Tap the sliders in the panel for finer controls. Additional preferences live in Settings → Apps → Vibophone.
 
 ## Build from source
 

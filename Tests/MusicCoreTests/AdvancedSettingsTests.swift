@@ -73,4 +73,27 @@ final class SoundMemoriesTests: XCTestCase {
         XCTAssertEqual(reloaded.recall(1), sound)
         XCTAssertEqual(lead.recall(1), .study)
     }
+
+    func testSharedSlotsMigrateOnceWithoutLinkingRegisters() throws {
+        let suite = "RegisterSounds.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        var old = SoundMemories<SynthPatch>("v4.presets.lead", defaults: defaults)
+        old.save(.study, to: 2)
+        let bank = RegisterSounds(defaults: defaults)
+        XCTAssertEqual(bank.last, 1)
+        bank.seed(.study)
+        var bass = bank.slots(0)
+        XCTAssertEqual(bass.recall(2), .study)
+        bass.remove(2)
+        bank.store(.harmonyPad, at: 0)
+        XCTAssertEqual(bank.activate(2), .study)
+        let restored = RegisterSounds(defaults: defaults)
+        restored.seed(SynthPatch())
+        XCTAssertEqual(restored.last, 2)
+        XCTAssertEqual(restored.activate(0), .harmonyPad)
+        XCTAssertTrue(restored.slots(0).occupied.isEmpty)
+        XCTAssertEqual(restored.slots(1).occupied, [2])
+        XCTAssertEqual(restored.slots(2).occupied, [2])
+    }
 }

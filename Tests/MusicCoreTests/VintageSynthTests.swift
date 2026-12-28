@@ -130,4 +130,23 @@ final class VintageSynthTests: XCTestCase {
         wait(for: [done], timeout: 3)
     }
 
+
+    func testLegacyPatchAndMalletTransient() throws {
+        let original = SynthPatch.study
+        let data = try JSONEncoder().encode(original)
+        var fields = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Double])
+        fields.removeValue(forKey: "mallet")
+        let legacy = try JSONDecoder().decode(SynthPatch.self, from: JSONSerialization.data(withJSONObject: fields))
+        XCTAssertEqual(legacy, original)
+        var patch = original
+        patch.mallet = 1
+        patch.cutoff = 0.9
+        patch.drive = 0
+        patch.sustain = 1
+        let sound = render(patch, seconds: 0.8)
+        let attack = amplitude(Array(sound[960..<5760]), frequency: 880)
+        let late = amplitude(Array(sound.suffix(4800)), frequency: 880)
+        XCTAssertGreaterThan(attack, 0.002)
+        XCTAssertGreaterThan(attack, 5 * late)
+    }
 }

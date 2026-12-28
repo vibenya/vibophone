@@ -14,6 +14,7 @@ struct VintageVoice {
     private var bend = 0.0, targetBend = 0.0
     private var expression = 0.45, targetExpression = 0.45
     private var phase = 0.0, secondPhase = 0.217, subPhase = 0.0
+    private var mallet = 0.0, strike = 0.0, barPhase = 0.0
     private var envelope = 0.0
     private var attacking = false
     private var pole1 = 0.0, pole2 = 0.0, pole3 = 0.0, pole4 = 0.0
@@ -35,6 +36,7 @@ struct VintageVoice {
             self.bend = 0
             gate = requestedGate
             attacking = gate
+            if gate { strike = 1 }
             controlTick = 0
         } else {
             gate = requestedGate
@@ -89,6 +91,13 @@ struct VintageVoice {
         }
         controlTick = (controlTick + 1) & 15
         filterCoefficient += (targetFilterCoefficient - filterCoefficient) * 0.008
+        // The soft fundamental outlasts two bright, rapidly damped bar modes.
+        // Leave the original oscillator path untouched for all legacy sounds.
+        if mallet != p.mallet {
+            mallet += (p.mallet - mallet) * 0.012
+            if abs(mallet - p.mallet) < 0.00001 { mallet = p.mallet }
+        }
+        if strike > 0.000001 { strike *= parameters.barDecay } else { strike = 0 }
         var output = 0.0
         for _ in 0..<2 {
             let increment2 = min(0.225, baseIncrement * detuneRatio)
@@ -96,8 +105,21 @@ struct VintageVoice {
             secondPhase += increment2; if secondPhase >= 1 { secondPhase -= 1 }
             subPhase += baseIncrement * 0.5; if subPhase >= 1 { subPhase -= 1 }
             let bassSub = sub * 0.55
-            let oscillators = oscillator(phase, step: baseIncrement) * 0.72 + oscillator(secondPhase, step: increment2) * 0.28
+            var oscillators = oscillator(phase, step: baseIncrement) * 0.72 + oscillator(secondPhase, step: increment2) * 0.28
                 + sin(2 * .pi * subPhase) * bassSub
+            if mallet > 0 {
+                var bar = 0.68 * sin(2 * .pi * phase)
+                if baseIncrement * 4 < 0.21 {
+                    bar += 0.27 * strike * sin(8 * .pi * phase)
+                }
+                if baseIncrement * 9.7 < 0.21 {
+                    barPhase += baseIncrement * 9.7
+                    if barPhase >= 1 { barPhase -= 1 }
+                    bar += 0.13 * strike * strike * sin(2 * .pi * barPhase)
+                }
+                bar *= 0.92 + 0.08 * lfo
+                oscillators += mallet * (bar - oscillators)
+            }
             let input = saturate(oscillators * (1 + drive * 4) - pole4 * resonance * 3.6)
             pole1 += filterCoefficient * (input - pole1)
             pole2 += filterCoefficient * (pole1 - pole2)

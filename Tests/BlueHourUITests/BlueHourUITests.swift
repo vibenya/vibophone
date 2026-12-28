@@ -213,6 +213,48 @@ final class BlueHourUITests: XCTestCase {
         app.buttons["settings.done"].tap()
     }
 
+    @MainActor func testFactorySoundsFollowInstrumentAndPersist() {
+        let app = launch()
+        waitValue(app,"mode:play;")
+        let open = app.buttons["synth.open"]
+        let selector = app.buttons["factory.open"]
+        let close = app.buttons["synth.close"]
+        app.buttons["register.0"].tap()
+        open.tap(); ready(selector)
+        XCTAssertEqual(selector.label, "Bass sounds")
+        selector.tap()
+        let trip = app.buttons["factory.Trip Hop Bass"]
+        ready(trip); trip.tap()
+        capture("bass-browser", app)
+        app.buttons["factory.done"].tap()
+        waitFor(selector,"Trip Hop Bass")
+        capture("bass-panel", app)
+        selector.tap()
+        app.buttons["factory.Dusty Pluck"].tap()
+        app.buttons["factory.cancel"].tap()
+        waitFor(selector,"Trip Hop Bass")
+        close.tap()
+        open.swipeRight(); waitFor(open,"Dusty Pluck")
+        app.buttons["register.1"].tap()
+        waitFor(open,"Custom")
+        open.tap(); app.buttons["factory.next"].tap()
+        waitFor(selector,"Warm Ribbon")
+        close.tap()
+        app.buttons["register.0"].tap(); waitFor(open,"Dusty Pluck")
+        app.terminate(); app.launchArguments = []; app.launch()
+        waitValue(app,"register:0;"); waitFor(open,"Dusty Pluck")
+        app.buttons["register.1"].tap(); waitFor(open,"Warm Ribbon")
+        app.buttons["harmony.current"].tap()
+        open.tap(); ready(selector)
+        XCTAssertEqual(selector.label,"Pad sounds")
+        app.buttons["factory.next"].tap()
+        waitFor(selector,"Glacial Choir")
+        app.buttons["harmony.sound.arpeggio"].tap()
+        XCTAssertEqual(selector.label,"Arpeggio sounds")
+        app.buttons["factory.next"].tap(); waitFor(selector,"Star Drops")
+        app.buttons["harmony.sound.pad"].tap(); waitFor(selector,"Glacial Choir")
+    }
+
     @MainActor func testPresetRecallWhileRecordingAndAfterRelaunch() {
         let app = launch(playDuringHold:true)
         waitValue(app,"mode:play;")
@@ -255,7 +297,9 @@ final class BlueHourUITests: XCTestCase {
         let open = app.buttons["synth.open"]
         ready(open); open.tap()
         let cutoff = app.descendants(matching:.any).matching(identifier:"synth.cutoff").firstMatch
-        ready(cutoff); assertSymbolic(app,0)
+        ready(cutoff)
+        // The named sound selector is the only text on the default panel.
+        XCTAssertEqual(app.staticTexts.allElementsBoundByIndex.map(\.label), ["TENOR", "Choose sound"])
         let before = cutoff.value as? String
         let knob = cutoff.coordinate(withNormalizedOffset:.init(dx:0.5,dy:0.4))
         knob.press(forDuration:0.05,thenDragTo:knob.withOffset(.init(dx:0,dy:-48)),withVelocity:.slow,thenHoldForDuration:0)

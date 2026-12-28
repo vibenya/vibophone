@@ -48,7 +48,7 @@ for name, files, test in [('BlueHour', app_sources, False), ('BlueHourUITests', 
         values = dict(PRODUCT_NAME=name, PRODUCT_BUNDLE_IDENTIFIER='org.example.vibophone.' + name,
             GENERATE_INFOPLIST_FILE='YES', SWIFT_VERSION='5.0', IPHONEOS_DEPLOYMENT_TARGET='18.0',
             TARGETED_DEVICE_FAMILY='1', SDKROOT='iphoneos', SUPPORTED_PLATFORMS='iphoneos iphonesimulator',
-            CODE_SIGN_STYLE='Automatic', DEVELOPMENT_TEAM='', CURRENT_PROJECT_VERSION='63', MARKETING_VERSION='4.1.0',
+            CODE_SIGN_STYLE='Automatic', DEVELOPMENT_TEAM='', CURRENT_PROJECT_VERSION='64', MARKETING_VERSION='4.1.0',
             SWIFT_OPTIMIZATION_LEVEL='-Onone' if config == 'Debug' else '-O',
             SWIFT_ACTIVE_COMPILATION_CONDITIONS='DEBUG' if config == 'Debug' else '',
             ENABLE_TESTABILITY='YES' if config == 'Debug' else 'NO')

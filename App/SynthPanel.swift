@@ -1,7 +1,6 @@
 import SwiftUI
 
-/// A sound-design surface with physical rotary controls. Words are reserved for
-/// accessibility; each section draws the corresponding oscillator/filter/envelope.
+/// Named factory sounds sit above the symbolic sound-design controls.
 struct SynthPanel: View {
     @ObservedObject var model: InstrumentModel
     @Binding var patch: SynthPatch
@@ -18,6 +17,8 @@ struct SynthPanel: View {
     @State private var saving = false
     @State private var replacement: Int?
     @State private var advanced = false
+    @State private var browsing = false
+    @State private var previousSound = SynthPatch()
 
     var body: some View {
         ScrollView {
@@ -46,8 +47,9 @@ struct SynthPanel: View {
                     .accessibilityLabel("Close synthesizer")
                     .accessibilityIdentifier("synth.close")
                 }
-                presets
                 if let arpeggio, let gain { harmonyHeader(arpeggio, gain) }
+                soundSelector
+                presets
                 if let motion { performance(motion) }
                 SynthDiagram(patch: patch).frame(height: 50).foregroundStyle(amber).accessibilityHidden(true)
                 if arpeggio == nil {
@@ -82,6 +84,122 @@ struct SynthPanel: View {
         .foregroundStyle(Color.white.opacity(0.8))
         .onDisappear { onStopAudition() }
         .accessibilityIdentifier("synth.panel")
+        .sheet(isPresented: $browsing, onDismiss: onStopAudition) {
+            soundList
+        }
+    }
+
+    private var roleTitle: String {
+        switch model.soundRole {
+        case .arp: return "Arpeggio"
+        default: return model.soundRole.rawValue.capitalized
+        }
+    }
+
+    private func previewSelection() {
+        saving = false
+        auditioning = false
+        model.previewFactorySound()
+    }
+
+    private var soundSelector: some View {
+        let sound = model.factorySound
+        return HStack(spacing: 0) {
+            stepButton(false)
+            Button {
+                auditioning = false
+                saving = false
+                onStopAudition()
+                previousSound = patch
+                browsing = true
+            } label: {
+                VStack(spacing: 2) {
+                    Text(roleTitle.uppercased()).font(.caption2.weight(.semibold))
+                        .tracking(1.6).foregroundStyle(mint)
+                    HStack(spacing: 5) {
+                        Text(sound?.name ?? "Choose sound").font(.body.weight(.medium))
+                            .lineLimit(1).minimumScaleFactor(0.75)
+                        Image(systemName: "chevron.down").font(.caption2)
+                    }
+                }
+                .frame(maxWidth: .infinity, minHeight: 54)
+                .contentShape(Rectangle())
+            }
+            .accessibilityIdentifier("factory.open")
+            .accessibilityLabel(roleTitle + " sounds")
+            .accessibilityValue(sound?.name ?? "Custom")
+            stepButton(true)
+        }
+        .background(mint.opacity(0.07), in: RoundedRectangle(cornerRadius: 14))
+    }
+
+    private func stepButton(_ forward: Bool) -> some View {
+        Button {
+            model.stepSound(forward: forward)
+            previewSelection()
+        } label: {
+            Image(systemName: forward ? "chevron.right" : "chevron.left")
+                .frame(width: 44, height: 54).contentShape(Rectangle())
+        }
+        .accessibilityLabel(forward ? "Next sound" : "Previous sound")
+        .accessibilityIdentifier(forward ? "factory.next" : "factory.previous")
+    }
+
+    private func category(_ vibe: SoundVibe) -> String {
+        switch vibe {
+        case .ambient: return "Ambient"
+        case .analog: return "Vintage analog"
+        case .tripHop: return "Trip hop"
+        case .minimal: return "Neo-classical minimalism"
+        }
+    }
+
+    private func orderedVibes(_ sounds: [FactorySound]) -> [SoundVibe] {
+        sounds.reduce(into: []) { order, sound in
+            if !order.contains(sound.vibe) { order.append(sound.vibe) }
+        }
+    }
+
+    private var soundList: some View {
+        let sounds = model.factorySounds
+        return NavigationStack {
+            List {
+                ForEach(orderedVibes(sounds), id: \.rawValue) { vibe in
+                    Section(category(vibe)) {
+                        ForEach(sounds.filter { $0.vibe == vibe }, id: \.name) { sound in
+                            let selected = sound.patch == patch
+                            Button {
+                                model.selectSound(sound)
+                                previewSelection()
+                            } label: {
+                                HStack {
+                                    Image(systemName: selected ? "checkmark.circle.fill" : "waveform")
+                                        .foregroundStyle(selected ? mint : amber)
+                                        .frame(width: 26)
+                                    Text(sound.name).foregroundStyle(selected ? mint : .white)
+                                    Spacer()
+                                }
+                                .frame(minHeight: 36).contentShape(Rectangle())
+                            }
+                            .accessibilityIdentifier("factory." + sound.name)
+                            .accessibilityAddTraits(selected ? .isSelected : [])
+                        }
+                    }
+                }
+            }
+            .navigationTitle(roleTitle + " · " + String(sounds.count))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { patch = previousSound; browsing = false }
+                        .accessibilityIdentifier("factory.cancel")
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { browsing = false }.accessibilityIdentifier("factory.done")
+                }
+            }
+        }
+        .tint(mint).preferredColorScheme(.dark)
     }
 
     private var presets: some View {
@@ -167,6 +285,7 @@ struct SynthPanel: View {
                 HStack(spacing:14) {
                     knob(\.decay,"decay","Decay time","arrow.down.right",amber)
                     knob(\.sustain,"sustain","Sustain level","arrow.right",amber)
+                    knob(\.mallet,"mallet","Mallet tone","tuningfork",mint)
                 }
             }
         }

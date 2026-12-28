@@ -87,3 +87,47 @@ struct SoundMemories<Sound: Codable & Equatable> {
         defaults.removeObject(forKey: prefix + ".\(slot)")
     }
 }
+
+/// Seed each register once from the pre-bank sound and four shared slots.
+/// Deleting a slot later must not resurrect the legacy copy on relaunch.
+struct RegisterSounds {
+    private let defaults: UserDefaults
+    private let prefix = "v4.presets.register."
+    init(defaults: UserDefaults = .standard) { self.defaults = defaults }
+
+    var last: Int {
+        guard let value = defaults.object(forKey: prefix + "active") as? Int,
+              (0...2).contains(value) else { return 1 }
+        return value
+    }
+
+    func seed(_ sound: SynthPatch) {
+        guard !defaults.bool(forKey: prefix + "seeded") else { return }
+        for index in 0...2 {
+            store(sound, at: index)
+            for suffix in ["1", "2", "3", "4", "selected"] {
+                if let value = defaults.object(forKey: "v4.presets.lead." + suffix) {
+                    defaults.set(value, forKey: prefix + "\(index)." + suffix)
+                }
+            }
+        }
+        defaults.set(true, forKey: prefix + "seeded")
+    }
+
+    func store(_ patch: SynthPatch, at index: Int) {
+        if let data = try? JSONEncoder().encode(patch.sanitized) {
+            defaults.set(data, forKey: prefix + "\(index).patch")
+        }
+    }
+
+    func activate(_ index: Int) -> SynthPatch {
+        defaults.set(index, forKey: prefix + "active")
+        guard let data = defaults.data(forKey: prefix + "\(index).patch"),
+              let patch = try? JSONDecoder().decode(SynthPatch.self, from: data) else { return SynthPatch() }
+        return patch.sanitized
+    }
+
+    func slots(_ index: Int) -> SoundMemories<SynthPatch> {
+        SoundMemories(prefix + String(index), defaults: defaults)
+    }
+}

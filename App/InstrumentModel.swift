@@ -175,6 +175,7 @@ final class InstrumentModel: ObservableObject {
         harmonyLoop?.setCaptureRate(playbackSpeed,atTime:now)
         nowPlayingState = nil; updateNowPlaying()
     }
+    private let registerSounds = RegisterSounds()
     @Published private var leadMemories: SoundMemories<SynthPatch>
     @Published private var harmonyMemories: SoundMemories<HarmonyPreset>
 
@@ -208,7 +209,33 @@ final class InstrumentModel: ObservableObject {
             synthPatch = sound.sanitized
         }
     }
+    var soundRole: SoundRole {
+        if harmonyInstrument { return harmonyArpeggio ? .arp : .pad }
+        return [SoundRole.bass, .tenor, .alto][selectedRegister]
+    }
+    var factorySounds: [FactorySound] { FactorySound.all.filter { $0.role == soundRole } }
+    var factorySound: FactorySound? {
+        let patch = harmonyInstrument ? harmonyPatch : synthPatch
+        return factorySounds.first { $0.patch == patch }
+    }
+    func selectSound(_ sound: FactorySound) {
+        guard sound.role == soundRole else { return }
+        if harmonyInstrument { harmonyPatch = sound.patch }
+        else { synthPatch = sound.patch }
+    }
+    func stepSound(forward: Bool) {
+        let sounds = factorySounds
+        guard !sounds.isEmpty else { return }
+        let patch = harmonyInstrument ? harmonyPatch : synthPatch
+        let current = sounds.firstIndex { $0.patch == patch } ?? (forward ? -1 : 0)
+        selectSound(sounds[(current + (forward ? 1 : -1) + sounds.count) % sounds.count])
+    }
     func stepPreset(forward: Bool) {
+        if presetSlots.isEmpty {
+            stepSound(forward: forward)
+            haptic.impactOccurred(intensity: 0.45)
+            return
+        }
         let slot = harmonyInstrument ? harmonyMemories.next(for: harmonyPreset, forward: forward)
                                      : leadMemories.next(for: synthPatch, forward: forward)
         guard let slot, slot != currentPreset else { return }
@@ -323,7 +350,7 @@ final class InstrumentModel: ObservableObject {
         }
         #endif
         let defaults = UserDefaults.standard
-        leadMemories = SoundMemories("v4.presets.lead")
+        leadMemories = RegisterSounds().slots(1)
         harmonyMemories = SoundMemories("v4.presets.harmony")
         #if DEBUG
         if ProcessInfo.processInfo.arguments.contains("--reset-calibration") {
@@ -372,6 +399,10 @@ final class InstrumentModel: ObservableObject {
         }
         harmonyOutput.tonic.store(tonicPitchClass,ordering:.releasing)
         loadAdvancedSettings()
+        registerSounds.seed(synthPatch)
+        selectedRegister = registerSounds.last
+        registerSelection.select(selectedRegister, enteringFromHarmony: true)
+        leadMemories = registerSounds.slots(selectedRegister)
         updateWorkspace(melody: leadBank.saved, harmony: savedHarmony)
     }
     /// Settings.app writes scalar values; import them on return without replacing saved loops.
@@ -408,6 +439,11 @@ final class InstrumentModel: ObservableObject {
     func selectRegister(_ index: Int) {
         guard (0...2).contains(index) else { return }
         let entering = harmonyInstrument
+        if selectedRegister != index {
+            registerSounds.store(synthPatch, at: selectedRegister)
+            leadMemories = registerSounds.slots(index)
+            synthPatch = registerSounds.activate(index)
+        }
         registerSelection.select(index,enteringFromHarmony:entering)
         selectedRegister = registerSelection.index
         upperOctave = registerSelection.upperOctave
@@ -763,6 +799,14 @@ final class InstrumentModel: ObservableObject {
             harmonyOutput.preview.store(chord.word | 256,ordering:.releasing)
         } else {
             previewControls.noteOn(melodicPitch(tonicMIDI),velocity:0.64)
+        }
+    }
+    func previewFactorySound() {
+        beginSynthAudition()
+        cueTask = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(1500))
+            guard !Task.isCancelled else { return }
+            self?.stopPreview()
         }
     }
     func endSynthAudition() { stopPreview() }
@@ -1344,6 +1388,9 @@ extension InstrumentModel {
         performanceResumeParts = []
         tonicPitchClass = idea.tonic
         mode = idea.mode
+        registerSounds.store(synthPatch, at: selectedRegister)
+        _ = registerSounds.activate(idea.register)
+        leadMemories = registerSounds.slots(idea.register)
         synthPatch = idea.lead.sanitized
         harmonyPadPatch = idea.pad.sanitized
         harmonyArpPatch = idea.arpeggio.sanitized
