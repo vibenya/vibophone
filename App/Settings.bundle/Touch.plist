@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PreferenceSpecifiers</key>
+	<array>
+		<dict>
+			<key>Type</key>
+			<string>PSGroupSpecifier</string>
+			<key>Title</key>
+			<string>Note memory</string>
+			<key>FooterText</key>
+			<string>Visible rings replay the same performed note. Repeating a note refreshes its fade. Slides leave one final note.</string>
+		</dict>
+		<dict>
+			<key>Type</key>
+			<string>PSMultiValueSpecifier</string>
+			<key>Title</key>
+			<string>Remembered notes</string>
+			<key>Key</key>
+			<string>v4.advanced.rules.memoryNoteCount</string>
+			<key>DefaultValue</key>
+			<integer>10</integer>
+			<key>Values</key>
+			<array>
+				<integer>0</integer>
+				<integer>1</integer>
+				<integer>2</integer>
+				<integer>3</integer>
+				<integer>4</integer>
+				<integer>5</integer>
+				<integer>6</integer>
+				<integer>7</integer>
+				<integer>8</integer>
+				<integer>9</integer>
+				<integer>10</integer>
+			</array>
+			<key>Titles</key>
+			<array>
+				<string>0</string>
+				<string>1</string>
+				<string>2</string>
+				<string>3</string>
+				<string>4</string>
+				<string>5</string>
+				<string>6</string>
+				<string>7</string>
+				<string>8</string>
+				<string>9</string>
+				<string>10</string>
+			</array>
+		</dict>
+		<dict>
+			<key>Type</key>
+			<string>PSMultiValueSpecifier</string>
+			<key>Title</key>
+			<string>Fade duration</string>
+			<key>Key</key>
+			<string>v4.advanced.rules.memoryFadeDuration</string>
+			<key>DefaultValue</key>
+			<integer>10</integer>
+			<key>Values</key>
+			<array>
+				<integer>5</integer>
+				<integer>10</integer>
+				<integer>15</integer>
+				<integer>30</integer>
+				<integer>60</integer>
+			</array>
+			<key>Titles</key>
+			<array>
+				<string>5 seconds</string>
+				<string>10 seconds</string>
+				<string>15 seconds</string>
+				<string>30 seconds</string>
+				<string>1 minute</string>
+			</array>
+		</dict>
+		<dict>
+			<key>Type</key>
+			<string>PSGroupSpecifier</string>
+			<key>Title</key>
+			<string>Time-only mode</string>
+			<key>FooterText</key>
+			<string>With zero remembered notes, only the short time window below is used.</string>
+		</dict>
+		<dict>
+			<key>Type</key>
+			<string>PSGroupSpecifier</string>
+			<key>Title</key>
+			<string>Time-only memory (seconds)</string>
+		</dict>
+		<dict>
+			<key>Type</key>
+			<string>PSSliderSpecifier</string>
+			<key>Key</key>
+			<string>v4.advanced.rules.memoryDuration</string>
+			<key>DefaultValue</key>
+			<real>1.2</real>
+			<key>MinimumValue</key>
+			<real>0.15</real>
+			<key>MaximumValue</key>
+			<integer>5</integer>
+		</dict>
+		<dict>
+			<key>Type</key>
+			<string>PSGroupSpecifier</string>
+			<key>Title</key>
+			<string>Touch radius (pt)</string>
+		</dict>
+		<dict>
+			<key>Type</key>
+			<string>PSSliderSpecifier</string>
+			<key>Key</key>
+			<string>v4.advanced.rules.repeatRadius</string>
+			<key>DefaultValue</key>
+			<integer>28</integer>
+			<key>MinimumValue</key>
+			<integer>12</integer>
+			<key>MaximumValue</key>
+			<integer>60</integer>
+		</dict>
+		<dict>
+			<key>Type</key>
+			<string>PSGroupSpecifier</string>
+			<key>Title</key>
+			<string>Slide threshold (pt)</string>
+		</dict>
+		<dict>
+			<key>Type</key>
+			<string>PSSliderSpecifier</string>
+			<key>Key</key>
+			<string>v4.advanced.rules.dragThreshold</string>
+			<key>DefaultValue</key>
+			<integer>32</integer>
+			<key>MinimumValue</key>
+			<integer>16</integer>
+			<key>MaximumValue</key>
+			<integer>80</integer>
+		</dict>
+		<dict>
+			<key>Type</key>
+			<string>PSGroupSpecifier</string>
+			<key>Title</key>
+			<string>Scale step distance (pt)</string>
+		</dict>
+		<dict>
+			<key>Type</key>
+			<string>PSSliderSpecifier</string>
+			<key>Key</key>
+			<string>v4.advanced.rules.degreeDistance</string>
+			<key>DefaultValue</key>
+			<integer>64</integer>
+			<key>MinimumValue</key>
+			<integer>32</integer>
+			<key>MaximumValue</key>
+			<integer>140</integer>
+		</dict>
+		<dict>
+			<key>Type</key>
+			<string>PSGroupSpecifier</string>
+			<key>Title</key>
+			<string>Semitone distance (pt)</string>
+		</dict>
+		<dict>
+			<key>Type</key>
+			<string>PSSliderSpecifier</string>
+			<key>Key</key>
+			<string>v4.advanced.rules.semitoneDistance</string>
+			<key>DefaultValue</key>
+			<integer>54</integer>
+			<key>MinimumValue</key>
+			<integer>28</integer>
+			<key>MaximumValue</key>
+			<integer>140</integer>
+		</dict>
+		<dict>
+			<key>Type</key>
+			<string>PSGroupSpecifier</string>
+			<key>Title</key>
+			<string>Sideways sensitivity</string>
+		</dict>
+		<dict>
+			<key>Type</key>
+			<string>PSSliderSpecifier</string>
+			<key>Key</key>
+			<string>v4.advanced.rules.verticalBias</string>
+			<key>DefaultValue</key>
+			<real>0.65</real>
+			<key>MinimumValue</key>
+			<real>0.25</real>
+			<key>MaximumValue</key>
+			<integer>2</integer>
+		</dict>
+	</array>
+	<key>StringsTable</key>
+	<string>Root</string>
+</dict>
+</plist>

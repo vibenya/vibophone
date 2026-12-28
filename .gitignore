@@ -1,0 +1,8 @@
+.build/
+build/
+build-device/
+build-phone/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+.DS_Store
